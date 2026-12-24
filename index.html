@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EchoLens 2.0 · 用户反馈洞察</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1190px,94%);background:#f4f6f9;color:#182639;font:14px/1.7 system-ui}
+nav,header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid #dae1eb}strong{font-size:22px;letter-spacing:-1px}a{color:#345eb2;text-decoration:none}
+header{padding:28px 0}h1,h2,h3,p{margin:0 0 10px}h1{letter-spacing:-1px;font-size:32px}small,label{color:#586a81;font-size:13px}
+main{display:grid;grid-template-columns:295px 1fr;gap:20px}article,section{background:white;border:1px solid #e3e8ef;padding:20px;border-radius:18px;margin-bottom:16px;min-width:0}
+button,input,select,textarea{font:inherit;background:white;color:inherit;border-radius:9px;padding:9px;border:1px solid #d6deea;max-width:100%}button,summary,select{cursor:pointer}button:hover{border-color:#335bc9}button:disabled{opacity:.5}
+input,textarea,aside button{width:100%;margin:5px 0 10px;accent-color:#335bc9}
+.primary{background:#2955c5;color:white;border:none;padding:10px 18px}
+#stats{background:#112d4a;color:white;border-radius:18px;padding:22px;margin-bottom:16px}
+#stats small{color:#cbdae9}b{font-size:24px;display:block}#bar{display:flex;height:10px;overflow:hidden;border-radius:6px;margin-top:22px}
+summary{font-weight:600;margin:8px 0}details{overflow-wrap:anywhere}aside details{border-top:1px solid #dde4ee;padding-top:8px}
+em{font-style:normal;padding:4px 9px;background:#edf3ff;color:#2651b5;border-radius:7px}em.hot{color:#af332e;background:#fff0eb}
+blockquote{margin:14px 0;background:#f5f8fc;padding:12px;border-left:3px solid #7698ea}
+#status{color:#93510e;white-space:pre-wrap}#cards p{overflow-wrap:anywhere}#cards details p{padding:8px 0;border-top:1px solid #eee}
+@media(max-width:760px){main{display:block}header{padding:15px 0}article{padding:15px}#stats .row>div{min-width:28%}}
+</style>
+<nav><strong>◉ EchoLens <em style="font-size:13px">2.0</em></strong><a href="https://zcy-0906.github.io/fieldwork-ai-portfolio/#echo">查看原版 ↗</a></nav>
+<header><div><h1>用户反馈洞察</h1><small id="mode"></small></div><div><select id="channel" aria-label="渠道"></select> <button id="demo">恢复示例</button> <button id="download">导出报告 ↓</button></div></header>
+<main><aside>
+<article><h3>导入反馈</h3><label>默认渠道<input id="source" placeholder="留空使用文件名"></label>
+<label>Excel / CSV · 支持多选<input id="files" type="file" multiple accept=".xlsx,.xls,.csv"></label>
+<small>首行为「反馈」「渠道」，渠道可选。读取全部工作表，单列也可无表头。</small>
+<textarea id="raw" rows="3" placeholder="或直接粘贴，每行一条"></textarea>
+<button id="add" class="primary">加入工作区</button><small>首次导入会替换示例。数据仅在当前页面保留，刷新后清空。</small>
+<details><summary>管理渠道</summary><div id="manage"></div></details></article>
+<article><h3>优先级权重</h3><div id="weights"></div><small>按权重总和归一化。75 分起 P0，45 分起 P1，其余 P2。严重度 4 直接进入 P0，需人工复核。</small></article>
+<article><h3>AI 语义分析</h3><small>兼容 Chat Completions，需允许浏览器跨域请求。仅在本次页面使用密钥。</small>
+<label>完整接口地址<input id="url" value="http://127.0.0.1:11434/v1/chat/completions"></label>
+<label>模型<input id="model" value="qwen2.5:7b"></label>
+<label>临时 API Key（可选）<input type="password" autocomplete="off" id="key"></label>
+<button class="primary" id="ai">分析当前筛选结果</button><small>仅发送反馈正文和分析主题。请先脱敏，远程服务可能收费。</small></article>
+</aside><div style="min-width:0"><p role="status" id="status"></p><div id="stats"></div>
+<div class="row"><h2>主题优先级</h2><small>一条反馈可属于多个主题</small></div><div id="cards"></div></div></main>
+<script src="sheet.js"></script><script src="core.js"></script><script src="app.js"></script></html>
