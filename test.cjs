@@ -14,11 +14,23 @@ for(let bookType of ['csv','xlsx','xls']){
  assert.equal(rank(rows,[0,100,0,0])[0].score,100)
  console.log(bookType,'passed')
 }
-let rows=Array.from({length:21},(_,i)=>({text:'意见'+i,channel:'渠道'}))
-let ask=async(s,d)=>({items:d.rows?d.rows.map(r=>({id:r.id,tags:['性能'],mood:'负向',level:2})):[{pain:'慢',need:'加速',quote:'意见0'}]})
-assert.equal((await infer(rows,ask,()=>{})).done.length,21)
-await assert.rejects(infer(rows,async(s,d)=>d.rows?ask(s,d):{items:[{quote:'虚构'}]},()=>{}),/引用/)
-console.log('mock AI passed')
+
+const rows=[{text:'会员费被扣了两次'},{text:'请问怎么续费'},{text:'很快但无法登录'},{text:'没有重复扣费'}]
+assert.equal(local(rows[0]).level,4)
+assert.equal(local(rows[3]).level,0)
+assert.equal(local(rows[2]).mood,'混合')
+const model={id:0,mood:'负向',tags:['测试'],level:1}
+const ask=async(s,d)=>d.rows?{items:d.rows.map(({id})=>({...model,id}))}:{evidenceId:0,pain:'问题',need:'核查'}
+const r=await infer(rows,ask,()=>{})
+assert.equal(r.done[0].level,4)
+assert.equal(r.done[1].mood,'中性')
+assert.equal(r.insights.get('计费与退款').quote,rows[0].text)
+let invalid=await infer(rows,async(s,d)=>d.rows?{items:[model,model]}:{evidenceId:300,pain:'虚构',need:'虚构'},()=>{})
+assert(invalid.done.every(x=>x.source==='规则回退'))
+assert.equal(invalid.insights.size,0)
+let singleton=await infer(rows.slice(0,1),async(s,d)=>d.rows?model:{evidenceId:0,pain:'具体痛点',need:'需求假设与验证方法'},()=>{})
+assert.equal(singleton.done[0].source,'混合分析')
+assert.equal(singleton.insights.size,0)
+console.log('hybrid checks passed')
 }
 test()
-

@@ -39,8 +39,9 @@ $('add').onclick=async()=>{
 }
 function render(){
  let current=result?.done||selected().map(local),groups=rank(current,weights),stats=$('stats'),cards=$('cards')
- $('mode').textContent=(sample?'虚构样例':'已导入数据')+' / '+(result?'AI 语义聚类 · '+result.model:'离线规则 · 切换渠道后需重新运行 AI')
+ $('mode').textContent=(sample?'虚构样例':'已导入数据')+' / '+(result?'AI + 规则 · '+result.model:'离线规则 · 切换渠道后需重新运行 AI')
  stats.replaceChildren();cards.replaceChildren()
+ if(result)el(stats,'p','模型格式异常转规则 '+current.filter(r=>r.source==='规则回退').length+' 条 · AI 洞察 '+result.insights.size+' / '+groups.length+' 个主题')
  let grid=el(stats,'div','','row'),bar=el(stats,'div');bar.id='bar'
  let counts=[current.length,...sentiments.map(m=>current.filter(r=>r.mood===m).length)]
  report=[$('mode').textContent,$('channel').value||'全部渠道',labels.map((l,i)=>l+' '+weights[i]).join(' / ')]
@@ -55,11 +56,12 @@ function render(){
  el(card,'small',labels.map((l,i)=>l+' '+Math.round(g.metrics[i]*100)+'%').join('　'))
  let insight=result?.insights.get(g.key)
  if(insight)el(card,'p','痛点 · '+insight.pain)
+ else if(result)el(card,'small',' · 无可用 AI 洞察，显示规则建议')
  el(card,'blockquote','“'+(insight?.quote||g.list.slice().sort((a,b)=>b.level-a.level)[0].text)+'”')
  el(card,'p',insight?'需求假设 · '+insight.need:'排查建议 · '+(topics.find(x=>x[0]===g.key)?.[2]||'人工复核未归类反馈'))
  let details=el(card,'details');el(details,'summary','查看原文与标签 ('+g.list.length+')')
- for(let r of g.list){let p=el(details,'p',r.text);el(p,'br');el(p,'small',[r.channel,r.mood,'严重度 '+r.level,...r.tags].join(' / '))}
- report.push([...card.children].map(x=>x.innerText||x.textContent).join('\n'),g.list.map(r=>[r.channel,r.mood,r.level,r.tags.join('/'),r.text].join(' | ')).join('\n'))
+ for(let r of g.list){let p=el(details,'p',r.text);el(p,'br');el(p,'small',[r.channel,r.source||"离线规则",r.mood,'严重度 '+r.level,...r.tags].join(' / '))}
+ report.push([...card.children].map(x=>x.innerText||x.textContent).join('\n'),g.list.map(r=>[r.channel,r.source||"离线规则",r.mood,r.level,r.tags.join('/'),r.text].join(' | ')).join('\n'))
  }
  if(!groups.length)el(cards,'article','请导入反馈。')
 }
@@ -78,8 +80,9 @@ $('ai').onclick=async()=>{
  if(!res.ok)throw Error('HTTP '+res.status)
  return JSON.parse((await res.json()).choices[0].message.content)
  },(i,n)=>{if(v===version)$('status').textContent=i===n?'提炼需求并核验原文…':'语义分类中 '+i+' / '+n})
- if(v===version){result={...output,model};render();$('status').textContent='已核验引用原文。模型判断仍需人工复核。'}
+ if(v===version){result={...output,model};render();$('status').textContent='已检查引用编号，仍需核对语义。'}
  }catch(e){if(v===version)$('status').textContent='AI 分析未完成，保留当前结果。检查服务、跨域权限或 JSON 格式。'+e.message}
  finally{$('ai').disabled=false}
 }
 $('demo').onclick()
+
